@@ -30,7 +30,7 @@ public class PollService(ApplicationDbContext context) : IPollService
     
           currentPoll.Title = poll.Title;
           currentPoll.Summary = poll.Summary;
-          currentPoll.StaetsAt = poll.StaetsAt;
+          currentPoll.StartsAt = poll.StartsAt;
           currentPoll.EndsAt = poll.EndsAt;
 
         await _context.SaveChangesAsync(cancellationToken);

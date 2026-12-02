@@ -36,7 +36,7 @@ namespace Survey_Basket.API.Persistence.Migrations
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
-                    b.Property<DateOnly>("StaetsAt")
+                    b.Property<DateOnly>("StartsAt")
                         .HasColumnType("date");
 
                     b.Property<string>("Summary")
