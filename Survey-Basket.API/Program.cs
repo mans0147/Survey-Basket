@@ -1,8 +1,12 @@
+using Microsoft.EntityFrameworkCore;
 using Survey_Basket.API;
+using Survey_Basket.API.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDependencies();
+
+
+builder.Services.AddDependencies(builder.Configuration);
 
 var app = builder.Build();
 
