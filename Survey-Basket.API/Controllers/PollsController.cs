@@ -1,7 +1,11 @@
-﻿namespace Survey_Basket.API.Controllers;
+﻿using Microsoft.AspNetCore.Authorization;
+using Survey_Basket.API.Contracts.Polls;
+
+namespace Survey_Basket.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class PollsController : ControllerBase
 {
     private readonly IPollService _pollService;

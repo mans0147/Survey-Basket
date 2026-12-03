@@ -1,7 +1,11 @@
 ﻿using FluentValidation.AspNetCore;
 using MapsterMapper;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
 using Survey_Basket.API.Persistence;
 using System.Reflection;
+using System.Text;
 
 namespace Survey_Basket.API;
 
@@ -24,15 +28,17 @@ public static class DependencyInjection
 
         services
             .AddMapsterConfig()
-            .AddFluentValidationConfig();
+            .AddFluentValidationConfig()
+            .AddAuthConfig();
 
 
         services.AddScoped<IPollService, PollService>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }
 
-    public static IServiceCollection AddMapsterConfig(this IServiceCollection services)
+    private static IServiceCollection AddMapsterConfig(this IServiceCollection services)
     {
         var mappingConfig = TypeAdapterConfig.GlobalSettings;
         mappingConfig.Scan(Assembly.GetExecutingAssembly());
@@ -42,7 +48,7 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
+    private static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
     {
         services
             .AddFluentValidationAutoValidation()
@@ -51,4 +57,33 @@ public static class DependencyInjection
         return services;
     }
 
+    private static IServiceCollection AddAuthConfig(this IServiceCollection services)
+    {
+        services.AddSingleton<IJwtProvider, JwtProvider>();
+
+        services.AddIdentity<ApplicationUser, IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>();
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(o =>
+        {
+            o.SaveToken = true;
+            o.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("ZTPmCnaLyCXxi3zuBNSeVAlKxmhVWDvD")),
+                ValidIssuer = "SurveyBasketApp",
+                ValidAudience = "SurveyBasketApp Users"
+            };
+        });
+
+        return services;
+    }
 }

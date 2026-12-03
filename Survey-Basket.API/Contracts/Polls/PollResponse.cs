@@ -1,4 +1,4 @@
-﻿namespace Survey_Basket.API.Contracts.Responses;
+﻿namespace Survey_Basket.API.Contracts.Polls;
 
 public record PollResponse(
     int Id,

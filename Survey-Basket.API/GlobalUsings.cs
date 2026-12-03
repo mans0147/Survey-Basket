@@ -7,7 +7,7 @@ global using FluentValidation;
 
 global using Survey_Basket.API.Entities;
 global using Survey_Basket.API.Services;
-global using Survey_Basket.API.Contracts;
-global using Survey_Basket.API.Contracts.Responses;
-global using Survey_Basket.API.Contracts.Validations;
+global using Survey_Basket.API.Contracts.Polls;
 global using Survey_Basket.API.Persistence;
+global using Survey_Basket.API.Contracts.Authentication;
+global using Survey_Basket.API.Authentication;
