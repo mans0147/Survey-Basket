@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Survey_Basket.API</RootNamespace>
+    <UserSecretsId>7ef11082-0264-4bdf-bc30-7cd4b654dfb1</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

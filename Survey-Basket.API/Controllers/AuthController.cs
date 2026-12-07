@@ -1,4 +1,6 @@
-﻿namespace Survey_Basket.API.Controllers;
+﻿using Microsoft.Extensions.Options;
+
+namespace Survey_Basket.API.Controllers;
 
 [Route("[controller]")]
 [ApiController]
