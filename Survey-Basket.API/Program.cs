@@ -2,8 +2,6 @@ using Survey_Basket.API;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
 builder.Services.AddDependencies(builder.Configuration);
 
 var app = builder.Build();
