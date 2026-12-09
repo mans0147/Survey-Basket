@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Survey_Basket.API.Abstractions;
-using Survey_Basket.API.Contracts.Polls;
 
 namespace Survey_Basket.API.Controllers;
 
@@ -33,7 +31,7 @@ public class PollsController : ControllerBase
 
         return result.IsSuccess 
             ? Ok(result.Value) 
-            : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+            : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
     }
 
     [HttpPost("")]
@@ -53,7 +51,7 @@ public class PollsController : ControllerBase
         
         return result.IsSuccess 
             ? NoContent() 
-            : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+            : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
     }
 
     [HttpDelete("{id}")]
@@ -61,13 +59,13 @@ public class PollsController : ControllerBase
     {
         var result = await _pollService.DeleteAsync(id, cancellationToken);
 
-        return result.IsSuccess ? NoContent() : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+        return result.IsSuccess ? NoContent() : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
     }
     [HttpPut("{id}/togglePublish")]
     public async Task<IActionResult> TogglePublishStatus([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
 
-        return result.IsSuccess ? NoContent() : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
+        return result.IsSuccess ? NoContent() : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
     }
 }
