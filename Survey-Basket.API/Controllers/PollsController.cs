@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Survey_Basket.API.Abstractions;
 using Survey_Basket.API.Contracts.Polls;
 
 namespace Survey_Basket.API.Controllers;
@@ -28,51 +29,45 @@ public class PollsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
     {
-        var poll =await _pollService.GetAsync(id, cancellationToken);
+        var result = await _pollService.GetAsync(id, cancellationToken);
 
-        if(poll is null)
-            return NotFound();
-        var response = poll.Adapt<PollResponse>();
-
-        return Ok(response);
+        return result.IsSuccess 
+            ? Ok(result.Value) 
+            : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
     }
 
     [HttpPost("")]
     public async Task<IActionResult> Add([FromBody] PollRequest request,
         CancellationToken cancellationToken)
     {
-        var newPoll = await _pollService.AddAsync(request.Adapt<Poll>(), cancellationToken);
+        var newPoll = await _pollService.AddAsync(request, cancellationToken);
 
-        return CreatedAtAction(nameof(Get), new { id = newPoll.Id }, newPoll.Adapt<PollResponse>());
+        return CreatedAtAction(nameof(Get), new { id = newPoll.Id }, newPoll);
     }
     
     [HttpPut("{id}")]
     public async Task<IActionResult> Update([FromRoute] int id,[FromBody] PollRequest request,
         CancellationToken cancellationToken)
     {
-        var isUpdated = await _pollService.UpdateAsync(id, request.Adapt<Poll>(),cancellationToken);
-        if (!isUpdated)
-            return NotFound();
-
-        return NoContent();
+        var result = await _pollService.UpdateAsync(id, request,cancellationToken);
+        
+        return result.IsSuccess 
+            ? NoContent() 
+            : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
     {
-        var isDeleted = await _pollService.DeleteAsync(id, cancellationToken);
-        if (!isDeleted)
-            return NotFound();
+        var result = await _pollService.DeleteAsync(id, cancellationToken);
 
-        return NoContent();
+        return result.IsSuccess ? NoContent() : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
     }
     [HttpPut("{id}/togglePublish")]
     public async Task<IActionResult> TogglePublishStatus([FromRoute] int id, CancellationToken cancellationToken)
     {
-        var isUpdated = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
-        if (!isUpdated)
-            return NotFound();
+        var result = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
 
-        return NoContent();
+        return result.IsSuccess ? NoContent() : Problem(statusCode: StatusCodes.Status404NotFound, title: result.Error.Code, detail: result.Error.Description);
     }
 }
