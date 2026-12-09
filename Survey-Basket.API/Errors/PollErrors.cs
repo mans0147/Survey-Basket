@@ -8,4 +8,7 @@ public static class PollErrors
     public static readonly Error PollNotAvailable = 
         new("Poll.NotAvailable", "The requested poll is not available. ");
 
+    public static readonly Error DuplicatedPollTitle =
+        new("Poll.DuplicatedTitle", "Another poll with the same title is already exists");
+
 }
