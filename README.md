@@ -1,33 +1,64 @@
 # Survey Basket REST API
 
-Survey Basket is a RESTful API built with ASP.NET Core for creating and managing polls, with JWT authentication and refresh-token support.
+Survey Basket is a RESTful ASP.NET Core 9 API for creating and managing polls, organizing questions and answers, and collecting survey responses. It uses ASP.NET Core Identity, JWT bearer authentication, refresh-token rotation, Entity Framework Core, and SQL Server.
 
 ## Features
 
-- Poll CRUD operations
-- Toggle poll published status
-- ASP.NET Core Identity user management
+- User registration and login with ASP.NET Core Identity
 - JWT access tokens and refresh tokens
 - Refresh-token rotation and revocation
-- Protected poll endpoints using bearer authentication
-- SQL Server persistence with Entity Framework Core
-- Cancellation-token support for asynchronous operations
+- Poll creation, updating, deletion, and publish-state toggling
+- Question and answer management
+- Protected poll and question endpoints
+- Result-based error handling and automatic validation
+- EF Core persistence with SQL Server and migrations
 - Mapster request/response mapping
 - FluentValidation request validation
-- Entity Framework migrations and entity configuration
-- OpenAPI document and Swagger UI in Development
+- Swagger/OpenAPI documentation in Development
 
 ## Technology Stack
 
-- C# / .NET 9
+- C# and .NET 9
 - ASP.NET Core Web API
 - ASP.NET Core Identity
 - JWT Bearer authentication
 - Entity Framework Core 9
-- Microsoft SQL Server / SQL Server LocalDB
+- SQL Server / SQL Server LocalDB
 - Mapster
 - FluentValidation
-- OpenAPI and Swagger UI
+- Swashbuckle / Swagger UI
+
+## API Areas
+
+### Authentication
+
+| Method | Route | Description |
+|---|---|---|
+| `POST` | `/Auth/register` | Register a new Identity user |
+| `POST` | `/Auth` | Log in and receive access and refresh tokens |
+| `POST` | `/Auth/refresh` | Rotate the refresh token and issue a new token pair |
+| `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
+
+Send an access token to protected endpoints using a bearer header:
+
+```http
+Authorization: Bearer <access-token>
+```
+
+### Polls
+
+| Method | Route | Description | Success |
+|---|---|---|---|
+| `GET` | `/api/polls` | Get all polls | `200 OK` |
+| `GET` | `/api/polls/{id}` | Get a poll by ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/polls` | Create a poll | `201 Created` |
+| `PUT` | `/api/polls/{id}` | Update a poll | `204 No Content` |
+| `DELETE` | `/api/polls/{id}` | Delete a poll | `204 No Content` |
+| `PUT` | `/api/polls/{id}/togglePublish` | Toggle published status | `204 No Content` |
+
+### Questions
+
+Question endpoints are also exposed below `/api/polls/{pollId}/questions` and support creating, retrieving, updating, toggling status, and deleting questions.
 
 ## Project Structure
 
@@ -35,205 +66,113 @@ Survey Basket is a RESTful API built with ASP.NET Core for creating and managing
 Survey-Basket/
 ├── Survey-Basket.sln
 └── Survey-Basket.API/
-    ├── Authentication/
-    │   ├── IJwtProvider.cs
-    │   ├── JwtOptions.cs
-    │   └── JwtProvider.cs
-    ├── Contracts/
-    │   ├── Authentication/
-    │   └── Polls/
-    ├── Controllers/
-    │   ├── AuthController.cs
-    │   └── PollsController.cs
-    ├── Entities/
-    │   ├── ApplicationUser.cs
-    │   ├── Poll.cs
-    │   └── RefreshToken.cs
-    ├── Mapping/
-    ├── Persistence/
-    │   ├── ApplicationDbContext.cs
-    │   ├── EntitiesConfigurations/
-    │   └── Migrations/
-    ├── Services/
-    │   ├── AuthService.cs
-    │   ├── IAuthService.cs
-    │   ├── IPollService.cs
-    │   └── PollService.cs
-    ├── DependencyInjection.cs
-    ├── Program.cs
-    └── Survey-Basket.API.csproj
+    ├── Abstractions/          # Shared Result and Error types
+    ├── Authentication/        # JWT options and token provider
+    ├── Contracts/             # Request and response DTOs
+    ├── Controllers/           # Auth, polls, and questions endpoints
+    ├── Entities/              # Identity user and domain entities
+    ├── Errors/                # Application error definitions
+    ├── Mapping/               # Mapster mappings
+    ├── Persistence/           # EF Core context and migrations
+    ├── Services/              # Auth, poll, and question business logic
+    ├── DependencyInjection.cs # Application service registration
+    ├── Program.cs             # Application entry point
+    └── appsettings.json       # Database, JWT, CORS, and logging settings
 ```
 
-## Authentication
+## Domain Model
 
-Authentication uses ASP.NET Core Identity and JWT bearer tokens.
-
-| Method | Route | Description |
-|---|---|---|
-| `POST` | `/Auth` | Login with email and password and receive access and refresh tokens |
-| `POST` | `/Auth/refresh` | Exchange a valid access token and active refresh token for a new token pair |
-| `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
-
-### Login example
-
-```json
-POST /Auth
-
-{
-  "email": "user@example.com",
-  "password": "YourPassword123!"
-}
-```
-
-A successful response contains:
-
-```json
-{
-  "id": "user-id",
-  "email": "user@example.com",
-  "firstName": "First",
-  "lastName": "Last",
-  "token": "jwt-access-token",
-  "expiresIn": 1800,
-  "refreshToken": "refresh-token",
-  "refreshTokenExpiration": "2026-12-21T00:00:00Z"
-}
-```
-
-Use the access token as a bearer token for protected endpoints:
-
-```http
-Authorization: Bearer {token}
-```
-
-### Refresh token example
-
-```json
-POST /Auth/refresh
-
-{
-  "token": "jwt-access-token",
-  "refreshToken": "refresh-token"
-}
-```
-
-Refresh rotates the token pair: the used refresh token is revoked, and a new refresh token is issued. The refresh-token lifetime is 14 days.
-
-### Revoke a refresh token
-
-```json
-POST /Auth/revoke-refresh-token
-
-{
-  "token": "jwt-access-token",
-  "refreshToken": "refresh-token"
-}
-```
-
-## Poll API
-
-All `/api/polls` endpoints require a valid JWT bearer token.
-
-| Method | Route | Description | Result |
-|---|---|---|---|
-| `GET` | `/api/polls` | Retrieve all polls | `200 OK` |
-| `GET` | `/api/polls/{id}` | Retrieve a poll by ID | `200 OK` or `404 Not Found` |
-| `POST` | `/api/polls` | Create a poll | `201 Created` |
-| `PUT` | `/api/polls/{id}` | Update a poll | `204 No Content` or `404 Not Found` |
-| `DELETE` | `/api/polls/{id}` | Delete a poll | `204 No Content` or `404 Not Found` |
-| `PUT` | `/api/polls/{id}/togglePublish` | Toggle the poll's published status | `204 No Content` or `404 Not Found` |
-
-## Poll Fields
-
-| Field | Type | Description |
-|---|---|---|
-| `Id` | Integer | Poll identifier generated by the database |
-| `Title` | String | Required, 3–100 characters, and unique |
-| `Summary` | String | Required, 3–1500 characters |
-| `IsPublished` | Boolean | Whether the poll is published |
-| `StartsAt` | Date | Poll start date; must be today or later |
-| `EndsAt` | Date | Poll end date; must be on or after the start date |
-
-### Create or update a poll
-
-```json
-{
-  "title": "Favorite programming language",
-  "summary": "Choose the programming language you use most.",
-  "isPublished": false,
-  "startsAt": "2026-12-10",
-  "endsAt": "2026-12-31"
-}
-```
+- `ApplicationUser` extends ASP.NET Core Identity
+- `Poll` contains the survey title, summary, publication state, and schedule
+- `Question` belongs to a poll
+- `Answer` belongs to a question
+- `RefreshToken` stores user refresh-token state
+- `AuditableEntity` provides created/modified audit fields
 
 ## Requirements
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 - SQL Server or SQL Server LocalDB
-- Entity Framework Core CLI (`dotnet-ef`) for migrations
+- EF Core CLI for database migrations
 
 ## Getting Started
 
-1. Clone the repository:
+### 1. Clone the repository
 
-   ```bash
-   git clone https://github.com/mans0147/Survey-Basket.git
-   cd Survey-Basket
-   ```
+```bash
+git clone https://github.com/mans0147/Survey-Basket.git
+cd Survey-Basket
+```
 
-2. Configure SQL Server in `Survey-Basket.API/appsettings.json`:
+### 2. Configure SQL Server
 
-   ```json
-   "ConnectionStrings": {
-     "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=SurveyBasket;Trusted_Connection=true;Encrypt=false;"
-   }
-   ```
+Update `Survey-Basket.API/appsettings.json` or provide the `ConnectionStrings__DefaultConnection` environment variable:
 
-   Change the connection string for your SQL Server instance if needed.
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=SurveyBasket;Trusted_Connection=true;Encrypt=false"
+  }
+}
+```
 
-3. Configure JWT settings through user secrets or environment variables:
+The development settings can be changed in `Survey-Basket.API/appsettings.Development.json`.
 
-   ```bash
-   cd Survey-Basket.API
-   dotnet user-secrets set "Jwt:Key" "replace-with-a-long-random-secret"
-   dotnet user-secrets set "Jwt:Issuer" "SurveyBasketApp"
-   dotnet user-secrets set "Jwt:Audience" "SurveyBasketApp Users"
-   dotnet user-secrets set "Jwt:ExpirationInMinutes" "30"
-   ```
+### 3. Configure JWT settings
 
-   The JWT key must be sufficiently long and must remain private.
+Set the JWT configuration through user secrets or environment variables. The following values are read from the `Jwt` configuration section:
 
-4. Restore dependencies and apply migrations:
+```bash
+cd Survey-Basket.API
 
-   ```bash
-   dotnet restore
-   dotnet tool install --global dotnet-ef
-   dotnet ef database update --project Survey-Basket.API
-   ```
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "replace-with-a-long-random-secret"
+dotnet user-secrets set "Jwt:Issuer" "SurveyBasketApp"
+dotnet user-secrets set "Jwt:Audience" "SurveyBasketApp Users"
+dotnet user-secrets set "Jwt:ExpirationInMinutes" "30"
+```
 
-5. Start the API:
+The JWT key must remain private and should be replaced in every deployed environment.
 
-   ```bash
-   dotnet run --project Survey-Basket.API
-   ```
+### 4. Restore dependencies and apply migrations
 
-In Development, Swagger UI is available at:
+```bash
+dotnet restore
+dotnet tool install --global dotnet-ef
+dotnet ef database update --project Survey-Basket.API
+```
 
-- `http://localhost:5150/swagger/index.html`
-- `https://localhost:7060/swagger/index.html`
+### 5. Run the API
 
-The OpenAPI document is exposed at `/openapi/v1.json`.
+```bash
+dotnet run --project Survey-Basket.API
+```
+
+When running in the Development environment, open:
+
+- Swagger UI: `https://localhost:7060/swagger/index.html`
+- Swagger UI: `http://localhost:5150/swagger/index.html`
+- OpenAPI document: `/openapi/v1.json`
+
+The launch profile URLs are defined in `Survey-Basket.API/Properties/launchSettings.json`.
+
+## Configuration
+
+| Key | Purpose |
+|---|---|
+| `ConnectionStrings:DefaultConnection` | SQL Server database connection |
+| `Jwt:Key` | Symmetric key used to sign JWT access tokens |
+| `Jwt:Issuer` | Expected JWT issuer |
+| `Jwt:Audience` | Expected JWT audience |
+| `Jwt:ExpirationInMinutes` | Access-token lifetime |
+| `AllowedOrigins` | Origins permitted by the CORS policy |
+
+Environment variables can override JSON settings using double underscores, for example `Jwt__Key` and `ConnectionStrings__DefaultConnection`.
 
 ## Persistence
 
-The application uses `ApplicationDbContext`, which combines Entity Framework Core with ASP.NET Core Identity. It stores:
-
-- Poll records
-- Identity users and roles
-- Refresh tokens owned by users
-
-Migration files are included in `Survey-Basket.API/Persistence/Migrations`.
+`ApplicationDbContext` combines EF Core with ASP.NET Core Identity and manages polls, questions, answers, and refresh tokens. EF Core migrations are stored in `Survey-Basket.API/Persistence/Migrations`.
 
 ## License
 
-No license has been specified for this repository yet.
+No license has been specified for this repository.
