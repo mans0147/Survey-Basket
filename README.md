@@ -4,7 +4,7 @@ Survey Basket is a RESTful ASP.NET Core 9 API for creating and managing polls, o
 
 ## Features
 
-- User registration and login with ASP.NET Core Identity
+- Login with ASP.NET Core Identity
 - JWT access tokens and refresh tokens
 - Refresh-token rotation and revocation
 - Poll creation, updating, deletion, and publish-state toggling
@@ -34,7 +34,6 @@ Survey Basket is a RESTful ASP.NET Core 9 API for creating and managing polls, o
 
 | Method | Route | Description |
 |---|---|---|
-| `POST` | `/Auth/register` | Register a new Identity user |
 | `POST` | `/Auth` | Log in and receive access and refresh tokens |
 | `POST` | `/Auth/refresh` | Rotate the refresh token and issue a new token pair |
 | `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
@@ -56,9 +55,20 @@ Authorization: Bearer <access-token>
 | `DELETE` | `/api/polls/{id}` | Delete a poll | `204 No Content` |
 | `PUT` | `/api/polls/{id}/togglePublish` | Toggle published status | `204 No Content` |
 
+All poll endpoints require a valid JWT bearer token.
+
 ### Questions
 
-Question endpoints are also exposed below `/api/polls/{pollId}/questions` and support creating, retrieving, updating, toggling status, and deleting questions.
+| Method | Route | Description | Success |
+|---|---|---|---|
+| `GET` | `/api/polls/{pollId}/questions` | Get all questions for a poll | `200 OK` |
+| `GET` | `/api/polls/{pollId}/questions/{id}` | Get a question by ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/polls/{pollId}/questions` | Add a question to a poll | `201 Created` |
+| `PUT` | `/api/polls/{pollId}/questions/{id}` | Update a question | `204 No Content` |
+| `PUT` | `/api/polls/{pollId}/questions/{id}/toggleStatus` | Toggle a question's status | `204 No Content` |
+| `DELETE` | `/api/polls/{pollId}/questions/{id}` | Delete a question | `204 No Content` |
+
+All question endpoints require a valid JWT bearer token.
 
 ## Project Structure
 
