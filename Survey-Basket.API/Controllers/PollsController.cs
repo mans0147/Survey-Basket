@@ -50,6 +50,8 @@ public class PollsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _pollService.UpdateAsync(id, request,cancellationToken);
+        if (result.IsSuccess)
+            return NoContent();
         
         return result.Error.Equals(PollErrors.DuplicatedPollTitle)
                 ? result.ToProblem(StatusCodes.Status409Conflict)
