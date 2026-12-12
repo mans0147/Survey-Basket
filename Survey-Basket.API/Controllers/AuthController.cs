@@ -16,7 +16,7 @@ public class AuthController(IAuthService authService) : ControllerBase
 
         return result.IsSuccess
             ? Ok(result.Value)
-            : result.ToProblem(statusCode: StatusCodes.Status400BadRequest);
+            : result.ToProblem();
     }
 
     [HttpPost("refresh")]
@@ -27,7 +27,7 @@ public class AuthController(IAuthService authService) : ControllerBase
 
         return result.IsSuccess
             ? Ok(result.Value)
-            : result.ToProblem(statusCode: StatusCodes.Status400BadRequest);
+            : result.ToProblem();
     }
 
     [HttpPost("revoke-refresh-token")]
@@ -38,6 +38,6 @@ public class AuthController(IAuthService authService) : ControllerBase
 
         return result.IsSuccess
             ? Ok("Refresh Token revoked successfully")
-            : result.ToProblem(statusCode: StatusCodes.Status400BadRequest);
+            : result.ToProblem();
     }
 }

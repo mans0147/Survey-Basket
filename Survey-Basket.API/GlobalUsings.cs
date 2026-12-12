@@ -15,3 +15,4 @@ global using Survey_Basket.API.Contracts.Authentication;
 global using Survey_Basket.API.Authentication;
 global using Survey_Basket.API.Abstractions;
 global using Survey_Basket.API.Errors;
+global using Survey_Basket.API.Extensions;

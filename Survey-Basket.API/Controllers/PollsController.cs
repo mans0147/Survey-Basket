@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-
-namespace Survey_Basket.API.Controllers;
+﻿namespace Survey_Basket.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -17,11 +15,13 @@ public class PollsController : ControllerBase
     [HttpGet("")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var polls = await _pollService.GetAllAsync(cancellationToken);
+        return Ok(await _pollService.GetAllAsync(cancellationToken));
+    }
 
-        var response = polls.Adapt<IEnumerable<PollResponse>>();
-
-        return Ok(response);
+    [HttpGet("current")]
+    public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
+    {
+        return Ok(await _pollService.GetCurrentAsync(cancellationToken));
     }
 
     [HttpGet("{id}")]
@@ -30,8 +30,7 @@ public class PollsController : ControllerBase
         var result = await _pollService.GetAsync(id, cancellationToken);
 
         return result.IsSuccess 
-            ? Ok(result.Value) 
-            : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
+            ? Ok(result.Value) : result.ToProblem();
     }
 
     [HttpPost("")]
@@ -41,8 +40,7 @@ public class PollsController : ControllerBase
         var result = await _pollService.AddAsync(request, cancellationToken);
 
         return result.IsSuccess
-            ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
-            : result.ToProblem(StatusCodes.Status409Conflict);
+            ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : result.ToProblem();
     }
     
     [HttpPut("{id}")]
@@ -50,12 +48,9 @@ public class PollsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _pollService.UpdateAsync(id, request,cancellationToken);
-        if (result.IsSuccess)
-            return NoContent();
-        
-        return result.Error.Equals(PollErrors.DuplicatedPollTitle)
-                ? result.ToProblem(StatusCodes.Status409Conflict)
-                : result.ToProblem(StatusCodes.Status404NotFound);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+  
     }
 
     [HttpDelete("{id}")]
@@ -63,13 +58,13 @@ public class PollsController : ControllerBase
     {
         var result = await _pollService.DeleteAsync(id, cancellationToken);
 
-        return result.IsSuccess ? NoContent() : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
+        return result.IsSuccess ? NoContent() : result.ToProblem();
     }
     [HttpPut("{id}/togglePublish")]
     public async Task<IActionResult> TogglePublishStatus([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
 
-        return result.IsSuccess ? NoContent() : result.ToProblem(statusCode: StatusCodes.Status404NotFound);
+        return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 }
