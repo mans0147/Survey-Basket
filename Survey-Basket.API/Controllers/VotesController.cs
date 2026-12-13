@@ -5,7 +5,7 @@ namespace Survey_Basket.API.Controllers;
 
 [Route("api/polls/{pollId}/vote")]
 [ApiController]
-//[Authorize]
+[Authorize]
 public class VotesController(IQuestionService questionService, IVoteService voteService) : ControllerBase
 {
     private readonly IQuestionService _questionService = questionService;
@@ -14,7 +14,7 @@ public class VotesController(IQuestionService questionService, IVoteService vote
     [HttpGet("")]
     public async Task<IActionResult> Start([FromRoute] int pollId, CancellationToken cancellationToken)
     {
-        var userId = "BE7BB00A-EF32-4C16-A840-718B41BB65D2";//User.GetUserId();
+        var userId = User.GetUserId();
         var result = await _questionService.GetAvailableAsync(pollId, userId!, cancellationToken);
 
         return result.IsSuccess
