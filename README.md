@@ -1,74 +1,163 @@
-# Survey Basket REST API
+# Survey Basket API
 
-Survey Basket is a RESTful ASP.NET Core 9 API for creating and managing polls, organizing questions and answers, and collecting survey responses. It uses ASP.NET Core Identity, JWT bearer authentication, refresh-token rotation, Entity Framework Core, and SQL Server.
+Survey Basket is a RESTful survey and polling API built with ASP.NET Core 9. It supports JWT authentication, poll and question management, answer collection, voting, refresh-token rotation, and survey result reporting.
 
 ## Features
 
-- Login with ASP.NET Core Identity
+- ASP.NET Core Identity authentication
 - JWT access tokens and refresh tokens
 - Refresh-token rotation and revocation
-- Poll creation, updating, deletion, and publish-state toggling
-- Question and answer management
-- Protected poll and question endpoints
-- Result-based error handling and automatic validation
-- EF Core persistence with SQL Server and migrations
-- Mapster request/response mapping
+- Poll creation, publication, updating, and deletion
+- Poll questions with multiple answers
+- Available-current-poll queries
+- User voting with one answer per question
+- Vote row data and result aggregation by day and question
+- EF Core SQL Server persistence and migrations
 - FluentValidation request validation
-- Swagger/OpenAPI documentation in Development
+- Mapster DTO mapping
+- Hybrid caching
+- Serilog structured and console/file logging
+- OpenAPI and Swagger UI in the Development environment
+- Result-based error handling and RFC-style problem responses
 
 ## Technology Stack
 
-- C# and .NET 9
-- ASP.NET Core Web API
-- ASP.NET Core Identity
-- JWT Bearer authentication
-- Entity Framework Core 9
-- SQL Server / SQL Server LocalDB
-- Mapster
-- FluentValidation
-- Swashbuckle / Swagger UI
+| Area | Technology |
+|---|---|
+| Framework | ASP.NET Core 9 / C# |
+| Authentication | ASP.NET Core Identity, JWT Bearer |
+| Data | Entity Framework Core 9, SQL Server |
+| Validation | FluentValidation |
+| Mapping | Mapster |
+| API Documentation | OpenAPI, Swagger UI |
+| Logging | Serilog |
+| Caching | Microsoft.Extensions.Caching.Hybrid |
 
-## API Areas
+## API Overview
+
+All `/api/polls/**` endpoints require a valid JWT bearer token.
 
 ### Authentication
 
+Base route: `/Auth`
+
 | Method | Route | Description |
 |---|---|---|
-| `POST` | `/Auth` | Log in and receive access and refresh tokens |
-| `POST` | `/Auth/refresh` | Rotate the refresh token and issue a new token pair |
+| `POST` | `/Auth` | Authenticate with email and password |
+| `POST` | `/Auth/refresh` | Rotate a refresh token and return a new token pair |
 | `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
 
-Send an access token to protected endpoints using a bearer header:
+Send a protected endpoint an access token:
 
 ```http
 Authorization: Bearer <access-token>
 ```
 
+Example login request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "YourPassword123!"
+}
+```
+
 ### Polls
 
-| Method | Route | Description | Success |
-|---|---|---|---|
-| `GET` | `/api/polls` | Get all polls | `200 OK` |
-| `GET` | `/api/polls/{id}` | Get a poll by ID | `200 OK` / `404 Not Found` |
-| `POST` | `/api/polls` | Create a poll | `201 Created` |
-| `PUT` | `/api/polls/{id}` | Update a poll | `204 No Content` |
-| `DELETE` | `/api/polls/{id}` | Delete a poll | `204 No Content` |
-| `PUT` | `/api/polls/{id}/togglePublish` | Toggle published status | `204 No Content` |
+Base route: `/api/polls`
 
-All poll endpoints require a valid JWT bearer token.
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/polls` | Get all polls |
+| `GET` | `/api/polls/current` | Get currently available published polls |
+| `GET` | `/api/polls/{id}` | Get a poll by ID |
+| `POST` | `/api/polls` | Create a poll |
+| `PUT` | `/api/polls/{id}` | Update a poll |
+| `DELETE` | `/api/polls/{id}` | Delete a poll |
+| `PUT` | `/api/polls/{id}/togglePublish` | Publish or unpublish a poll |
+
+Example poll request:
+
+```json
+{
+  "title": "Developer Conference Survey",
+  "summary": "Help us improve the next conference.",
+  "startsAt": "2026-12-15",
+  "endsAt": "2026-12-31"
+}
+```
 
 ### Questions
 
-| Method | Route | Description | Success |
-|---|---|---|---|
-| `GET` | `/api/polls/{pollId}/questions` | Get all questions for a poll | `200 OK` |
-| `GET` | `/api/polls/{pollId}/questions/{id}` | Get a question by ID | `200 OK` / `404 Not Found` |
-| `POST` | `/api/polls/{pollId}/questions` | Add a question to a poll | `201 Created` |
-| `PUT` | `/api/polls/{pollId}/questions/{id}` | Update a question | `204 No Content` |
-| `PUT` | `/api/polls/{pollId}/questions/{id}/toggleStatus` | Toggle a question's status | `204 No Content` |
-| `DELETE` | `/api/polls/{pollId}/questions/{id}` | Delete a question | `204 No Content` |
+Base route: `/api/polls/{pollId}/questions`
 
-All question endpoints require a valid JWT bearer token.
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/polls/{pollId}/questions` | Get all questions for a poll |
+| `GET` | `/api/polls/{pollId}/questions/{id}` | Get a question |
+| `POST` | `/api/polls/{pollId}/questions` | Add a question and its answers |
+| `PUT` | `/api/polls/{pollId}/questions/{id}` | Update a question and its answers |
+| `PUT` | `/api/polls/{pollId}/questions/{id}/toggleStatus` | Activate or deactivate a question |
+
+Example question request:
+
+```json
+{
+  "content": "Which track are you interested in?",
+  "answers": [
+    "Cloud",
+    "Security",
+    "Data"
+  ]
+}
+```
+
+### Voting
+
+Base route: `/api/polls/{pollId}/vote`
+
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/polls/{pollId}/vote` | Start voting and retrieve available questions |
+| `POST` | `/api/polls/{pollId}/vote` | Submit answers for the poll |
+
+Example vote request:
+
+```json
+{
+  "answers": [
+    {
+      "questionId": 1,
+      "answerId": 3
+    },
+    {
+      "questionId": 2,
+      "answerId": 5
+    }
+  ]
+}
+```
+
+### Results
+
+Base route: `/api/polls/{pollId}/results`
+
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/polls/{pollId}/results/row-data` | Get poll votes with voter and selected-answer details |
+| `GET` | `/api/polls/{pollId}/results/votes-per-day` | Get vote counts grouped by submission date |
+| `GET` | `/api/polls/{pollId}/results/votes-per-question` | Get answer counts grouped by question |
+
+## Domain Model
+
+- `ApplicationUser` extends ASP.NET Core Identity.
+- `Poll` contains title, summary, publication state, start date, end date, and audit fields.
+- `Question` belongs to a poll and can be active or inactive.
+- `Answer` belongs to a question.
+- `Vote` associates a poll with a user and submission time.
+- `VoteAnswer` connects a vote to a question and selected answer.
+- `RefreshToken` stores refresh-token and expiration state.
+- `AuditableEntity` tracks creator and modifier information.
 
 ## Project Structure
 
@@ -76,34 +165,28 @@ All question endpoints require a valid JWT bearer token.
 Survey-Basket/
 ├── Survey-Basket.sln
 └── Survey-Basket.API/
-    ├── Abstractions/          # Shared Result and Error types
-    ├── Authentication/        # JWT options and token provider
-    ├── Contracts/             # Request and response DTOs
-    ├── Controllers/           # Auth, polls, and questions endpoints
-    ├── Entities/              # Identity user and domain entities
-    ├── Errors/                # Application error definitions
-    ├── Mapping/               # Mapster mappings
-    ├── Persistence/           # EF Core context and migrations
-    ├── Services/              # Auth, poll, and question business logic
-    ├── DependencyInjection.cs # Application service registration
-    ├── Program.cs             # Application entry point
-    └── appsettings.json       # Database, JWT, CORS, and logging settings
+    ├── Abstractions/          # Result and error primitives
+    ├── Authentication/        # JWT provider and options
+    ├── Contracts/             # Request and response models
+    ├── Controllers/           # HTTP endpoints
+    ├── Entities/              # Domain and Identity entities
+    ├── Errors/                # Domain errors and exception handler
+    ├── Extensions/            # User-related helpers
+    ├── Mapping/               # Mapster configuration
+    ├── Persistence/           # DbContext and EF Core migrations
+    ├── Services/              # Application services
+    ├── Properties/
+    │   └── launchSettings.json
+    ├── DependencyInjection.cs
+    ├── Program.cs
+    └── appsettings*.json
 ```
-
-## Domain Model
-
-- `ApplicationUser` extends ASP.NET Core Identity
-- `Poll` contains the survey title, summary, publication state, and schedule
-- `Question` belongs to a poll
-- `Answer` belongs to a question
-- `RefreshToken` stores user refresh-token state
-- `AuditableEntity` provides created/modified audit fields
 
 ## Requirements
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 - SQL Server or SQL Server LocalDB
-- EF Core CLI for database migrations
+- Entity Framework Core CLI
 
 ## Getting Started
 
@@ -116,25 +199,28 @@ cd Survey-Basket
 
 ### 2. Configure SQL Server
 
-Update `Survey-Basket.API/appsettings.json` or provide the `ConnectionStrings__DefaultConnection` environment variable:
+The default development connection uses SQL Server LocalDB:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=SurveyBasket;Trusted_Connection=true;Encrypt=false"
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=SurveyBasket;Trusted_Connection=true;Encrypt=false;"
   }
 }
 ```
 
-The development settings can be changed in `Survey-Basket.API/appsettings.Development.json`.
+For another SQL Server instance, update `Survey-Basket.API/appsettings.json` or set:
+
+```bash
+ConnectionStrings__DefaultConnection="<your-sql-server-connection-string>"
+```
 
 ### 3. Configure JWT settings
 
-Set the JWT configuration through user secrets or environment variables. The following values are read from the `Jwt` configuration section:
+Store the JWT key with user secrets and keep it private:
 
 ```bash
 cd Survey-Basket.API
-
 dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "replace-with-a-long-random-secret"
 dotnet user-secrets set "Jwt:Issuer" "SurveyBasketApp"
@@ -142,12 +228,19 @@ dotnet user-secrets set "Jwt:Audience" "SurveyBasketApp Users"
 dotnet user-secrets set "Jwt:ExpirationInMinutes" "30"
 ```
 
-The JWT key must remain private and should be replaced in every deployed environment.
+You can also configure these values through environment variables:
+
+```bash
+Jwt__Key="<your-secret>"
+Jwt__Issuer="SurveyBasketApp"
+Jwt__Audience="SurveyBasketApp Users"
+Jwt__ExpirationInMinutes="30"
+```
 
 ### 4. Restore dependencies and apply migrations
 
 ```bash
-dotnet restore
+dotnet restore Survey-Basket.sln
 dotnet tool install --global dotnet-ef
 dotnet ef database update --project Survey-Basket.API
 ```
@@ -158,13 +251,11 @@ dotnet ef database update --project Survey-Basket.API
 dotnet run --project Survey-Basket.API
 ```
 
-When running in the Development environment, open:
+In Development mode, the launch profiles provide Swagger UI at:
 
-- Swagger UI: `https://localhost:7060/swagger/index.html`
-- Swagger UI: `http://localhost:5150/swagger/index.html`
-- OpenAPI document: `/openapi/v1.json`
-
-The launch profile URLs are defined in `Survey-Basket.API/Properties/launchSettings.json`.
+- HTTP: `http://localhost:5150/swagger/index.html`
+- HTTPS: `https://localhost:7060/swagger/index.html`
+- OpenAPI: `/openapi/v1.json`
 
 ## Configuration
 
@@ -174,14 +265,25 @@ The launch profile URLs are defined in `Survey-Basket.API/Properties/launchSetti
 | `Jwt:Key` | Symmetric key used to sign JWT access tokens |
 | `Jwt:Issuer` | Expected JWT issuer |
 | `Jwt:Audience` | Expected JWT audience |
-| `Jwt:ExpirationInMinutes` | Access-token lifetime |
+| `Jwt:ExpirationInMinutes` | Access-token lifetime in minutes |
 | `AllowedOrigins` | Origins permitted by the CORS policy |
+| `Serilog` | Logging levels and outputs |
 
-Environment variables can override JSON settings using double underscores, for example `Jwt__Key` and `ConnectionStrings__DefaultConnection`.
+Nested settings can be overridden with environment variables using double underscores, for example `Jwt__Key` and `ConnectionStrings__DefaultConnection`.
 
 ## Persistence
 
-`ApplicationDbContext` combines EF Core with ASP.NET Core Identity and manages polls, questions, answers, and refresh tokens. EF Core migrations are stored in `Survey-Basket.API/Persistence/Migrations`.
+`ApplicationDbContext` combines EF Core with ASP.NET Core Identity and manages:
+
+- Polls
+- Questions
+- Answers
+- Votes
+- Vote answers
+- Identity users
+- Refresh tokens
+
+Migrations are stored in `Survey-Basket.API/Persistence/Migrations`.
 
 ## License
 
