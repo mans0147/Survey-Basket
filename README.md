@@ -5,6 +5,8 @@ Survey Basket is a RESTful survey and polling API built with ASP.NET Core 9. It 
 ## Features
 
 - ASP.NET Core Identity authentication
+- User registration with email confirmation
+- Confirmation email resend for unconfirmed accounts
 - JWT access tokens and refresh tokens
 - Refresh-token rotation and revocation
 - Poll creation, publication, updating, and deletion
@@ -46,6 +48,11 @@ Base route: `/Auth`
 | `POST` | `/Auth` | Authenticate with email and password |
 | `POST` | `/Auth/refresh` | Rotate a refresh token and return a new token pair |
 | `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
+| `POST` | `/Auth/register` | Register a user and send an email confirmation link |
+| `POST` | `/Auth/confirm-email` | Confirm a user's email with the user ID and confirmation code |
+| `POST` | `/Auth/resend-confirmation-email` | Resend the confirmation email |
+
+Email confirmation is required before a newly registered user can log in.
 
 Send a protected endpoint an access token:
 
@@ -59,6 +66,34 @@ Example login request:
 {
   "email": "user@example.com",
   "password": "YourPassword123!"
+}
+```
+
+Example registration request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "YourPassword123!",
+  "firstName": "Jane",
+  "lastName": "Doe"
+}
+```
+
+After the user follows the confirmation link, submit the `userId` and `code` from that link:
+
+```json
+{
+  "userId": "<user-id>",
+  "code": "<confirmation-code>"
+}
+```
+
+To resend a confirmation email:
+
+```json
+{
+  "email": "user@example.com"
 }
 ```
 
@@ -172,9 +207,12 @@ Survey-Basket/
     ├── Entities/              # Domain and Identity entities
     ├── Errors/                # Domain errors and exception handler
     ├── Extensions/            # User-related helpers
+    ├── Helpers/               # Email template rendering helpers
     ├── Mapping/               # Mapster configuration
     ├── Persistence/           # DbContext and EF Core migrations
     ├── Services/              # Application services
+    ├── Settings/              # Configuration models, including SMTP settings
+    ├── Templates/             # Email templates
     ├── Properties/
     │   └── launchSettings.json
     ├── DependencyInjection.cs
@@ -237,7 +275,23 @@ Jwt__Audience="SurveyBasketApp Users"
 Jwt__ExpirationInMinutes="30"
 ```
 
-### 4. Restore dependencies and apply migrations
+### 4. Configure email delivery
+
+Registration and confirmation-email resend require a configured SMTP account. Set these values through user secrets or environment variables; keep the SMTP password private:
+
+```bash
+cd Survey-Basket.API
+cd Survey-Basket.API
+dotnet user-secrets set "MailSettings:Mail" "<sender-email>"
+dotnet user-secrets set "MailSettings:DisplayName" "Survey Basket"
+dotnet user-secrets set "MailSettings:Password" "<smtp-password>"
+dotnet user-secrets set "MailSettings:Host" "<smtp-host>"
+dotnet user-secrets set "MailSettings:Port" "587"
+```
+
+The equivalent environment variable names are `MailSettings__Mail`, `MailSettings__DisplayName`, `MailSettings__Password`, `MailSettings__Host`, and `MailSettings__Port`.
+
+### 5. Restore dependencies and apply migrations
 
 ```bash
 dotnet restore Survey-Basket.sln
@@ -245,7 +299,7 @@ dotnet tool install --global dotnet-ef
 dotnet ef database update --project Survey-Basket.API
 ```
 
-### 5. Run the API
+### 6. Run the API
 
 ```bash
 dotnet run --project Survey-Basket.API
@@ -266,6 +320,11 @@ In Development mode, the launch profiles provide Swagger UI at:
 | `Jwt:Issuer` | Expected JWT issuer |
 | `Jwt:Audience` | Expected JWT audience |
 | `Jwt:ExpirationInMinutes` | Access-token lifetime in minutes |
+| `MailSettings:Mail` | SMTP sender email address |
+| `MailSettings:DisplayName` | Configured sender display name |
+| `MailSettings:Password` | SMTP account password |
+| `MailSettings:Host` | SMTP server host |
+| `MailSettings:Port` | SMTP server port |
 | `AllowedOrigins` | Origins permitted by the CORS policy |
 | `Serilog` | Logging levels and outputs |
 
