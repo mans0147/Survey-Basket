@@ -8,5 +8,8 @@ public class MappingGonfigurations : IRegister
     {
         config.NewConfig<QuestionRequest, Question>()
             .Map(dest => dest.Answers, sec => sec.Answers.Select(anser => new Answer { Content = anser }));
+
+        config.NewConfig<RegisterRequest, ApplicationUser>()
+            .Map(dest => dest.UserName, src => src.Email);
     }
 }

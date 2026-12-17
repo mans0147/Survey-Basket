@@ -1,6 +1,4 @@
-﻿using Survey_Basket.API.Abstractions;
-
-namespace Survey_Basket.API.Controllers;
+﻿namespace Survey_Basket.API.Controllers;
 
 [Route("[controller]")]
 [ApiController]
@@ -10,7 +8,7 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     private readonly ILogger<AuthController> _logger = logger;
 
     [HttpPost("")]
-    public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request,
+    public async Task<IActionResult> Login([FromBody] LoginRequest request,
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Logging with email: {email} and password:{password}", request.Email, request.Password);
@@ -23,7 +21,7 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     }
 
     [HttpPost("refresh")]
-    public async Task<IActionResult> RefreshTokenAsync([FromBody] RefreshTokenRequest request,
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request,
         CancellationToken cancellationToken)
     {
         var result = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
@@ -34,13 +32,46 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     }
 
     [HttpPost("revoke-refresh-token")]
-    public async Task<IActionResult> RevokeRefreshTokenAsync([FromBody] RefreshTokenRequest request,
+    public async Task<IActionResult> RevokeRefreshToken([FromBody] RefreshTokenRequest request,
         CancellationToken cancellationToken)
     {
         var result = await _authService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
 
         return result.IsSuccess
             ? Ok("Refresh Token revoked successfully")
+            : result.ToProblem();
+    }
+
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.RegisterAsync(request, cancellationToken);
+
+        return result.IsSuccess
+            ? Ok()
+            : result.ToProblem();
+    }
+
+    [HttpPost("confirm-email")]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.ConfirmEmailAsync(request);
+
+        return result.IsSuccess
+            ? Ok()
+            : result.ToProblem();
+    }
+
+    [HttpPost("resend-confirmation-email")]
+    public async Task<IActionResult> ResendConfirmEmail([FromBody] ResendConfirmationEmailRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.ResendConfirmEmailAsync(request);
+
+        return result.IsSuccess
+            ? Ok()
             : result.ToProblem();
     }
 }
