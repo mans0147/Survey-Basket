@@ -5,6 +5,7 @@ Survey Basket is a RESTful survey and polling API built with ASP.NET Core 9. It 
 ## Features
 
 - ASP.NET Core Identity authentication
+- User registration with email confirmation and confirmation-email resend
 - JWT access tokens and refresh tokens
 - Refresh-token rotation and revocation
 - Poll creation, publication, updating, and deletion
@@ -17,6 +18,8 @@ Survey Basket is a RESTful survey and polling API built with ASP.NET Core 9. It 
 - Mapster DTO mapping
 - Hybrid caching
 - Serilog structured and console/file logging
+- SMTP email delivery for account confirmation and poll notifications
+- Hangfire background jobs for confirmation emails and poll notifications
 - OpenAPI and Swagger UI in the Development environment
 - Result-based error handling and RFC-style problem responses
 
@@ -46,8 +49,11 @@ Base route: `/Auth`
 | `POST` | `/Auth` | Authenticate with email and password |
 | `POST` | `/Auth/refresh` | Rotate a refresh token and return a new token pair |
 | `POST` | `/Auth/revoke-refresh-token` | Revoke an active refresh token |
+| `POST` | `/Auth/register` | Register a user and send an email confirmation link |
+| `POST` | `/Auth/confirm-email` | Confirm a user's email address |
+| `POST` | `/Auth/resend-confirmation-email` | Resend the confirmation email |
 
-Send a protected endpoint an access token:
+Email confirmation is required before a user can log in. Send a protected endpoint an access token:
 
 ```http
 Authorization: Bearer <access-token>
@@ -59,6 +65,34 @@ Example login request:
 {
   "email": "user@example.com",
   "password": "YourPassword123!"
+}
+```
+
+Example registration request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "YourPassword123!",
+  "firstName": "Jane",
+  "lastName": "Doe"
+}
+```
+
+Example email confirmation request:
+
+```json
+{
+  "userId": "user-id-from-confirmation-email",
+  "code": "confirmation-code-from-email"
+}
+```
+
+Example resend request:
+
+```json
+{
+  "email": "user@example.com"
 }
 ```
 
@@ -172,9 +206,12 @@ Survey-Basket/
     ├── Entities/              # Domain and Identity entities
     ├── Errors/                # Domain errors and exception handler
     ├── Extensions/            # User-related helpers
+    ├── Helpers/               # Email template rendering
     ├── Mapping/               # Mapster configuration
     ├── Persistence/           # DbContext and EF Core migrations
     ├── Services/              # Application services
+    ├── Settings/              # Mail settings
+    ├── Templates/             # Email templates
     ├── Properties/
     │   └── launchSettings.json
     ├── DependencyInjection.cs
@@ -267,9 +304,30 @@ In Development mode, the launch profiles provide Swagger UI at:
 | `Jwt:Audience` | Expected JWT audience |
 | `Jwt:ExpirationInMinutes` | Access-token lifetime in minutes |
 | `AllowedOrigins` | Origins permitted by the CORS policy |
+| `MailSettings:Mail` | SMTP sender email address |
+| `MailSettings:Password` | SMTP account password |
+| `MailSettings:Host` | SMTP server hostname |
+| `MailSettings:Port` | SMTP server port (STARTTLS is used) |
+| `ConnectionStrings:HangfireConnection` | SQL Server connection used to persist background jobs |
+| `HangfireSettings:Username` | Username for the Hangfire dashboard |
+| `HangfireSettings:Password` | Password for the Hangfire dashboard |
 | `Serilog` | Logging levels and outputs |
 
 Nested settings can be overridden with environment variables using double underscores, for example `Jwt__Key` and `ConnectionStrings__DefaultConnection`.
+
+Configure valid SMTP credentials and a Hangfire SQL Server connection before running the API. Keep passwords and other secrets in user secrets or environment variables rather than committing them to configuration files. For example:
+
+```bash
+MailSettings__Mail="your-sender@example.com"
+MailSettings__Password="<your-smtp-password>"
+MailSettings__Host="smtp.example.com"
+MailSettings__Port="587"
+ConnectionStrings__HangfireConnection="<your-hangfire-sql-server-connection-string>"
+HangfireSettings__Username="<dashboard-username>"
+HangfireSettings__Password="<dashboard-password>"
+```
+
+The Hangfire dashboard is available at `/jobs` and is protected with the configured dashboard credentials. Poll notification emails are queued when a poll is published with a start date of today; a daily background job also notifies users about polls starting that day.
 
 ## Persistence
 
