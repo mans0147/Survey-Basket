@@ -1,4 +1,5 @@
 ﻿using FluentValidation.AspNetCore;
+using Hangfire;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -75,7 +76,8 @@ public static class DependencyInjection
         services
             .AddMapsterConfig()
             .AddFluentValidationConfig()
-            .AddAuthConfig(configuration);
+            .AddAuthConfig(configuration)
+            .AddBackgroundJobsConfig(configuration);
 
 
         services.AddScoped<IPollService, PollService>();
@@ -84,6 +86,7 @@ public static class DependencyInjection
         services.AddScoped<IVoteService,  VoteService>();
         services.AddScoped<IResultService,  ResultService>();
         services.AddScoped<IEmailSender ,  EmailService>();
+        services.AddScoped<INotificationService ,  NotificationService>();
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
@@ -157,6 +160,21 @@ public static class DependencyInjection
             options.SignIn.RequireConfirmedEmail = true;
             options.User.RequireUniqueEmail = true;
         });
+
+        return services;
+    }
+
+    private static IServiceCollection AddBackgroundJobsConfig(this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseSqlServerStorage(configuration.GetConnectionString("HangfireConnection"))
+        );
+
+        services.AddHangfireServer();
 
         return services;
     }
