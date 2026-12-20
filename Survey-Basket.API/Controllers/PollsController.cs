@@ -2,7 +2,6 @@
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
 public class PollsController : ControllerBase
 {
     private readonly IPollService _pollService;
@@ -13,18 +12,21 @@ public class PollsController : ControllerBase
     }
 
     [HttpGet("")]
+    [HasPermission(Permissions.GetPolls)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         return Ok(await _pollService.GetAllAsync(cancellationToken));
     }
 
     [HttpGet("current")]
+    [Authorize(Roles = DefaultRoles.Member)]
     public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
     {
         return Ok(await _pollService.GetCurrentAsync(cancellationToken));
     }
 
     [HttpGet("{id}")]
+    [HasPermission(Permissions.GetPolls)]
     public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.GetAsync(id, cancellationToken);
@@ -34,6 +36,7 @@ public class PollsController : ControllerBase
     }
 
     [HttpPost("")]
+    [HasPermission(Permissions.AddPolls)]
     public async Task<IActionResult> Add([FromBody] PollRequest request,
         CancellationToken cancellationToken)
     {
@@ -44,6 +47,7 @@ public class PollsController : ControllerBase
     }
     
     [HttpPut("{id}")]
+    [HasPermission(Permissions.UpdatePolls)]
     public async Task<IActionResult> Update([FromRoute] int id,[FromBody] PollRequest request,
         CancellationToken cancellationToken)
     {
@@ -54,6 +58,7 @@ public class PollsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [HasPermission(Permissions.DeletePolls)]
     public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.DeleteAsync(id, cancellationToken);
@@ -61,6 +66,7 @@ public class PollsController : ControllerBase
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
     [HttpPut("{id}/togglePublish")]
+    [HasPermission(Permissions.UpdatePolls)]
     public async Task<IActionResult> TogglePublishStatus([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.TogglePublishStatusAsync(id, cancellationToken);

@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-
-namespace Survey_Basket.API.Entities;
+﻿namespace Survey_Basket.API.Entities;
 
 public sealed class ApplicationUser : IdentityUser
 {

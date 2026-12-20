@@ -18,3 +18,5 @@ global using Survey_Basket.API.Abstractions;
 global using Survey_Basket.API.Errors;
 global using Survey_Basket.API.Extensions;
 global using Survey_Basket.API.Contracts.Results;
+global using Survey_Basket.API.Abstractions.Consts;
+global using Survey_Basket.API.Authentication.Filters;
