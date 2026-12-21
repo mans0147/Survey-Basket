@@ -12,7 +12,7 @@ public static class UserErrors
         new("User.InvalidRefreshToken", "Invalid refresh token.", StatusCodes.Status401Unauthorized);
 
     public static readonly Error DuplicatedEmail =
-        new("User.DuplicatedEmail", "Another user the same email already exists.", StatusCodes.Status409Conflict);
+        new("User.DuplicatedEmail", "Another user with the same email already exists.", StatusCodes.Status409Conflict);
 
     public static readonly Error EmailNotConfirmed =
         new("User.EmailNotConfirmed", "Your email is not Confirmed.", StatusCodes.Status401Unauthorized);

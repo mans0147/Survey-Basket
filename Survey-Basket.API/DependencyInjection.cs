@@ -79,12 +79,13 @@ public static class DependencyInjection
             .AddBackgroundJobsConfig(configuration);
 
 
-        services.AddScoped<IPollService, PollService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPollService, PollService>();
+        services.AddScoped<IEmailSender ,  EmailService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IVoteService,  VoteService>();
         services.AddScoped<IResultService,  ResultService>();
-        services.AddScoped<IEmailSender ,  EmailService>();
+        services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<INotificationService ,  NotificationService>();
         services.AddScoped<IUserService, UserService>();
 
