@@ -5,6 +5,15 @@ public static class UserErrors
     public static readonly Error InvalidCredentials = 
         new("User.InvalidCredentials", "Invalid email or password.", StatusCodes.Status401Unauthorized);
 
+    public static readonly Error DisabledUser =
+        new("User.DisabledUser", "Disabled user, please contact your administrator.", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error LokedUser =
+        new("User.LokedUser", "Loked user, please contact your administrator.", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error UserNotFound =
+        new("User.UserNotFound", "User is not found.", StatusCodes.Status404NotFound);
+
     public static readonly Error InvalidJwtToken =
     new("User.InvalidJwtToken", "Invalid Jwt token.", StatusCodes.Status401Unauthorized);
 
@@ -22,4 +31,7 @@ public static class UserErrors
 
     public static readonly Error DuplicatedConfimation =
         new("User.DuplicatedConfimation", "Email already confirmed.", StatusCodes.Status400BadRequest);
+
+    public static readonly Error InvalidRoles =
+        new("User.InvalidRoles", "Invalid roles.", StatusCodes.Status400BadRequest);
 }
