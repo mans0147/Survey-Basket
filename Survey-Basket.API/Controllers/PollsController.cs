@@ -1,4 +1,6 @@
-﻿namespace Survey_Basket.API.Controllers;
+﻿using Microsoft.AspNetCore.RateLimiting;
+
+namespace Survey_Basket.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -20,6 +22,7 @@ public class PollsController : ControllerBase
 
     [HttpGet("current")]
     [Authorize(Roles = DefaultRoles.Member)]
+    [EnableRateLimiting(RateLimit.UserLimit)]
     public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
     {
         return Ok(await _pollService.GetCurrentAsync(cancellationToken));

@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.RateLimiting;
 using Survey_Basket.API.Contracts.Votes;
 
 namespace Survey_Basket.API.Controllers;
@@ -6,6 +7,7 @@ namespace Survey_Basket.API.Controllers;
 [Route("api/polls/{pollId}/vote")]
 [ApiController]
 [Authorize(Roles = DefaultRoles.Member)]
+[EnableRateLimiting(RateLimit.Concurrency)]
 public class VotesController(IQuestionService questionService, IVoteService voteService) : ControllerBase
 {
     private readonly IQuestionService _questionService = questionService;

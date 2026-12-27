@@ -3,12 +3,14 @@ using Hangfire;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Survey_Basket.API.Health;
 using Survey_Basket.API.Settings;
 using System.Reflection;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace Survey_Basket.API;
 
@@ -77,7 +79,8 @@ public static class DependencyInjection
             .AddMapsterConfig()
             .AddFluentValidationConfig()
             .AddAuthConfig(configuration)
-            .AddBackgroundJobsConfig(configuration);
+            .AddBackgroundJobsConfig(configuration)
+            .AddRateLimitConfig(); ;
 
 
         services.AddScoped<IAuthService, AuthService>();
@@ -185,6 +188,45 @@ public static class DependencyInjection
         );
 
         services.AddHangfireServer();
+
+        return services;
+    }
+
+    private static IServiceCollection AddRateLimitConfig(this IServiceCollection services)
+    {
+        services.AddRateLimiter(rateLimiterOPtions =>
+        {
+            rateLimiterOPtions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            rateLimiterOPtions.AddPolicy(RateLimit.IpLimit, httpContext =>
+                  RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString(),
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 2,
+                            Window = TimeSpan.FromSeconds(20)
+                        }
+                  )
+            );
+
+            rateLimiterOPtions.AddPolicy(RateLimit.UserLimit, httpContext =>
+                  RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.User.GetUserId(),
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 2,
+                            Window = TimeSpan.FromSeconds(20)
+                        }
+                  )
+            );
+
+            rateLimiterOPtions.AddConcurrencyLimiter(RateLimit.Concurrency, options =>
+            {
+                options.PermitLimit = 1000;
+                options.QueueLimit = 100;
+                options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+            });
+        });
 
         return services;
     }
