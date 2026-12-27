@@ -1,4 +1,5 @@
-﻿using Survey_Basket.API.Contracts.Questions;
+﻿using Survey_Basket.API.Contracts.Common;
+using Survey_Basket.API.Contracts.Questions;
 
 namespace Survey_Basket.API.Controllers;
 
@@ -10,9 +11,9 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
 
     [HttpGet("")]
     [HasPermission(Permissions.GetQuestions)]
-    public async Task<IActionResult> GetAll([FromRoute] int pollId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromRoute] int pollId, [FromQuery] RequestFilters filters, CancellationToken cancellationToken)
     {
-        var result = await _questionService.GetAllAsync(pollId, cancellationToken);
+        var result = await _questionService.GetAllAsync(pollId, filters, cancellationToken);
         
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
