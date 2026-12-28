@@ -1,4 +1,5 @@
-﻿using Survey_Basket.API.Contracts.Users;
+﻿using Asp.Versioning;
+using Survey_Basket.API.Contracts.Users;
 
 namespace Survey_Basket.API.Controllers;
 
@@ -38,6 +39,15 @@ public class UsersController(IUserService userService) : ControllerBase
     public async Task<IActionResult> Update([FromRoute] string id, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
     {
         var result = await _userService.UpdateAsync(id, request, cancellationToken);
+
+        return result.IsSuccess ? NoContent() : result.ToProblem();
+    }
+
+    [HttpPut("{id}/assign-member-role")]
+    [HasPermission(Permissions.UpdateUsers)]
+    public async Task<IActionResult> AssignMemberRole([FromRoute] string id)
+    {
+        var result = await _userService.AssignMemberRoleAsync(id);
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }

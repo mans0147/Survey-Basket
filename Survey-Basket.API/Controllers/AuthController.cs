@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Survey_Basket.API.Controllers;
 
-[Route("[controller]")]
+[Route("/[controller]")]
 [ApiController]
 [EnableRateLimiting(RateLimit.IpLimit)]
 public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase

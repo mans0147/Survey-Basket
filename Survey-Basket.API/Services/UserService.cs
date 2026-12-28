@@ -117,6 +117,23 @@ public class UserService(
         return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
     }
 
+    public async Task<Result> AssignMemberRoleAsync(string id)
+    {
+        if (await _userManager.FindByIdAsync(id) is not { } user)
+            return Result.Failure(UserErrors.UserNotFound);
+
+        if (await _userManager.IsInRoleAsync(user, DefaultRoles.Member))
+            return Result.Failure(UserErrors.DuplicatedRole);
+
+        var result = await _userManager.AddToRoleAsync(user, DefaultRoles.Member);
+
+        if (result.Succeeded)
+            return Result.Success();
+
+        var error = result.Errors.First();
+        return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
+    }
+
     public async Task<Result> ToggleStatusAsync(string id)
     {
         if (await _userManager.FindByIdAsync(id) is not { } user)

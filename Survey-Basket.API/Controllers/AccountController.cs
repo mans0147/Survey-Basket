@@ -1,8 +1,9 @@
-﻿using Survey_Basket.API.Contracts.Users;
+﻿using Asp.Versioning;
+using Survey_Basket.API.Contracts.Users;
 
 namespace Survey_Basket.API.Controllers;
 
-[Route("me")]
+[Route("/me")]
 [ApiController]
 [Authorize]
 public class AccountController(IUserService userService) : ControllerBase

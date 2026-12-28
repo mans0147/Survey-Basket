@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Survey_Basket.API.Controllers;
 
-[Route("api/[controller]")]
+[ApiVersion(1, Deprecated = true)]
+[ApiVersion(2)]
+[Route("api/v{v:apiVersion}/[controller]")]
 [ApiController]
+
 public class PollsController : ControllerBase
 {
     private readonly IPollService _pollService;
@@ -20,12 +24,22 @@ public class PollsController : ControllerBase
         return Ok(await _pollService.GetAllAsync(cancellationToken));
     }
 
+    [MapToApiVersion(1)]
     [HttpGet("current")]
     [Authorize(Roles = DefaultRoles.Member)]
     [EnableRateLimiting(RateLimit.UserLimit)]
-    public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCurrentV1(CancellationToken cancellationToken)
     {
-        return Ok(await _pollService.GetCurrentAsync(cancellationToken));
+        return Ok(await _pollService.GetCurrentAsyncV1(cancellationToken));
+    }
+
+    [MapToApiVersion(2)]
+    [HttpGet("current")]
+    [Authorize(Roles = DefaultRoles.Member)]
+    [EnableRateLimiting(RateLimit.UserLimit)]
+    public async Task<IActionResult> GetCurrentV2(CancellationToken cancellationToken)
+    {
+        return Ok(await _pollService.GetCurrentAsyncV2(cancellationToken));
     }
 
     [HttpGet("{id}")]

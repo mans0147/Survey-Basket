@@ -34,4 +34,7 @@ public static class UserErrors
 
     public static readonly Error InvalidRoles =
         new("User.InvalidRoles", "Invalid roles.", StatusCodes.Status400BadRequest);
+
+    public static readonly Error DuplicatedRole =
+    new("User.DuplicatedRole", "User already has this role.", StatusCodes.Status409Conflict);
 }
