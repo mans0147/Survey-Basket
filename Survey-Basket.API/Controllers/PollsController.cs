@@ -5,7 +5,7 @@ namespace Survey_Basket.API.Controllers;
 
 [ApiVersion(1, Deprecated = true)]
 [ApiVersion(2)]
-[Route("api/v{v:apiVersion}/[controller]")]
+[Route("api/[controller]")]
 [ApiController]
 
 public class PollsController : ControllerBase

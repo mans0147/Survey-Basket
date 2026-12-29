@@ -9,6 +9,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Survey_Basket.API.Health;
 using Survey_Basket.API.Settings;
+using SurveyBasket.Swagger;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -78,6 +80,7 @@ public static class DependencyInjection
 
         services
             .AddMapsterConfig()
+            .AddSwaggerServices()
             .AddFluentValidationConfig()
             .AddAuthConfig(configuration)
             .AddBackgroundJobsConfig(configuration)
@@ -108,17 +111,34 @@ public static class DependencyInjection
 
         services.AddApiVersioning(options =>
         {
-            options.DefaultApiVersion = new ApiVersion(1);
+            options.DefaultApiVersion = new ApiVersion(1.0);
             options.AssumeDefaultVersionWhenUnspecified = true;
             options.ReportApiVersions = true;
 
-            options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            options.ApiVersionReader = new HeaderApiVersionReader("x-api-version");
         })
         .AddApiExplorer(options =>
         {
             options.GroupNameFormat = "'v'V";
             options.SubstituteApiVersionInUrl = true;
         });
+
+        return services;
+    }
+
+    private static IServiceCollection AddSwaggerServices(this IServiceCollection services)
+    {
+        // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+        services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen(options =>
+        {
+            var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+
+            options.OperationFilter<SwaggerDefaultValues>();
+        });
+
+        services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
 
         return services;
     }
@@ -199,8 +219,7 @@ public static class DependencyInjection
             .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
             .UseSimpleAssemblyNameTypeSerializer()
             .UseRecommendedSerializerSettings()
-            .UseSqlServerStorage(configuration.GetConnectionString("HangfireConnection"))
-        );
+            .UseSqlServerStorage(configuration.GetConnectionString("HangfireConnection")));
 
         services.AddHangfireServer();
 

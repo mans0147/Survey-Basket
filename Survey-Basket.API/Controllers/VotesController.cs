@@ -5,6 +5,8 @@ using Survey_Basket.API.Contracts.Votes;
 
 namespace Survey_Basket.API.Controllers;
 
+[ApiVersion(1, Deprecated = true)]
+[ApiVersion(2)]
 [Route("api/polls/{pollId}/vote")]
 [ApiController]
 [Authorize(Roles = DefaultRoles.Member)]

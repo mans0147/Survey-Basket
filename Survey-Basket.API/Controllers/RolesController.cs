@@ -3,6 +3,8 @@ using Survey_Basket.API.Contracts.Role;
 
 namespace Survey_Basket.API.Controllers;
 
+[ApiVersion(1, Deprecated = true)]
+[ApiVersion(2)]
 [Route("api/[controller]")]
 [ApiController]
 public class RolesController(IRoleService roleService) : ControllerBase
