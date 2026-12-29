@@ -1,11 +1,8 @@
-﻿using Asp.Versioning;
-using Survey_Basket.API.Contracts.Common;
-using Survey_Basket.API.Contracts.Questions;
+﻿using Survey_Basket.API.Contracts.Questions;
 
 namespace Survey_Basket.API.Controllers;
 
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("api/polls/{pollId}/[controller]")]
 [ApiController]
 public class QuestionsController(IQuestionService questionService) : ControllerBase
@@ -17,7 +14,7 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
     public async Task<IActionResult> GetAll([FromRoute] int pollId, [FromQuery] RequestFilters filters, CancellationToken cancellationToken)
     {
         var result = await _questionService.GetAllAsync(pollId, filters, cancellationToken);
-        
+
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
@@ -29,7 +26,7 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
 
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
-    
+
     [HttpPost("")]
     [HasPermission(Permissions.AddQuestions)]
     public async Task<IActionResult> Add([FromRoute] int pollId, [FromBody] QuestionRequest request, CancellationToken cancellationToken)
@@ -37,7 +34,7 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
         var result = await _questionService.AddAsync(pollId, request, cancellationToken);
 
         return result.IsSuccess
-           ?  CreatedAtAction(nameof(Get), new { pollId, result.Value.Id }, result.Value)
+           ? CreatedAtAction(nameof(Get), new { pollId, result.Value.Id }, result.Value)
            : result.ToProblem();
 
     }
@@ -53,7 +50,7 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
              : result.ToProblem();
     }
 
-    [HttpPut("{id}/toggleStatus")]
+    [HttpPut("{id}/toggle-status")]
     [HasPermission(Permissions.UpdateQuestions)]
     public async Task<IActionResult> ToggleStatus([FromRoute] int pollId, [FromRoute] int id, CancellationToken cancellationToken)
     {

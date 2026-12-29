@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Caching.Hybrid;
 using Survey_Basket.API.Contracts.Answers;
-using Survey_Basket.API.Contracts.Common;
 using Survey_Basket.API.Contracts.Questions;
 using System.Linq.Dynamic.Core;
 
@@ -158,7 +157,7 @@ public class QuestionService(ApplicationDbContext context, HybridCache hybridCac
 
     public async Task<Result> ToggleStatusAsync(int pollId, int id, CancellationToken cancellationToken = default)
     {
-        var question = await _context.Questions.SingleOrDefaultAsync(x => x.PollId == pollId && x.Id == id , cancellationToken);
+        var question = await _context.Questions.SingleOrDefaultAsync(x => x.PollId == pollId && x.Id == id, cancellationToken);
 
         if (question is null)
             return Result.Failure(QuestionErrors.QuestionNotFound);

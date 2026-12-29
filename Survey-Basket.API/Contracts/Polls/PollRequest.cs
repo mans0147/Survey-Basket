@@ -3,4 +3,4 @@
     string Summary,
     DateOnly StartsAt,
     DateOnly EndsAt
-);  
+);

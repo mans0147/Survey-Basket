@@ -1,16 +1,12 @@
-﻿using Asp.Versioning;
+﻿using Asp.Versioning.ApiExplorer;
 using FluentValidation.AspNetCore;
-using Hangfire;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
 using Survey_Basket.API.Health;
 using Survey_Basket.API.Settings;
-using SurveyBasket.Swagger;
-using Swashbuckle.AspNetCore.SwaggerGen;
+using SurveyBasket.OpenApiTransformers;
 using System.Reflection;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -26,8 +22,8 @@ public static class DependencyInjection
 
         services.AddHybridCache();
 
-        services.AddCors(options => 
-             options.AddDefaultPolicy(builder => 
+        services.AddCors(options =>
+             options.AddDefaultPolicy(builder =>
                 builder
                 .AllowAnyMethod()
                 .AllowAnyHeader()
@@ -45,56 +41,22 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        services.AddEndpointsApiExplorer();
-
-        services.AddOpenApi(options =>
-        {
-            options.AddDocumentTransformer((document, context, ct) =>
-            {
-                document.Components ??= new OpenApiComponents();
-
-                document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
-                {
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer",
-                    BearerFormat = "JWT",
-                    In = ParameterLocation.Header,
-                    Name = "Authorization"
-                };
-
-                document.SecurityRequirements.Add(new OpenApiSecurityRequirement
-                {
-                    [new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        }
-                    }] = Array.Empty<string>()
-                });
-
-                return Task.CompletedTask;
-            });
-        });
-
         services
             .AddMapsterConfig()
-            .AddSwaggerServices()
             .AddFluentValidationConfig()
             .AddAuthConfig(configuration)
             .AddBackgroundJobsConfig(configuration)
-            .AddRateLimitConfig(); ;
+            .AddRateLimitConfig();
 
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IPollService, PollService>();
-        services.AddScoped<IEmailSender ,  EmailService>();
+        services.AddScoped<IEmailSender, EmailService>();
         services.AddScoped<IQuestionService, QuestionService>();
-        services.AddScoped<IVoteService,  VoteService>();
-        services.AddScoped<IResultService,  ResultService>();
+        services.AddScoped<IVoteService, VoteService>();
+        services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IRoleService, RoleService>();
-        services.AddScoped<INotificationService ,  NotificationService>();
+        services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IUserService, UserService>();
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -102,10 +64,13 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
 
-        services.Configure<MailSettings>(configuration.GetSection(nameof(MailSettings)));
+        services.AddOptions<MailSettings>()
+            .BindConfiguration(nameof(MailSettings))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddHealthChecks()
-            .AddSqlServer(name: "database", connectionString: connectionString)
+            .AddSqlServer(name: "database", connectionString: connectionString!)
             .AddHangfire(options => { options.MinimumAvailableServers = 1; })
             .AddCheck<MailProviderHealthCheck>("mail service");
 
@@ -123,22 +88,25 @@ public static class DependencyInjection
             options.SubstituteApiVersionInUrl = true;
         });
 
+        services.AddEndpointsApiExplorer()
+                .AddOpenApiServices();
+
         return services;
     }
 
-    private static IServiceCollection AddSwaggerServices(this IServiceCollection services)
+    private static IServiceCollection AddOpenApiServices(this IServiceCollection services)
     {
-        // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(options =>
+        var serviceProvider = services.BuildServiceProvider();
+        var apiVersionDescriptionProvider = serviceProvider.GetRequiredService<IApiVersionDescriptionProvider>();
+
+        foreach (var description in apiVersionDescriptionProvider.ApiVersionDescriptions)
         {
-            var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
-
-            options.OperationFilter<SwaggerDefaultValues>();
-        });
-
-        services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
+            services.AddOpenApi(description.GroupName, options =>
+            {
+                options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+                options.AddDocumentTransformer(new ApiVersioningTransformer(description));
+            });
+        }
 
         return services;
     }
@@ -174,7 +142,6 @@ public static class DependencyInjection
 
         services.AddSingleton<IJwtProvider, JwtProvider>();
 
-        //services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddOptions<JwtOptions>()
             .BindConfiguration(JwtOptions.SectionName)
             .ValidateDataAnnotations()

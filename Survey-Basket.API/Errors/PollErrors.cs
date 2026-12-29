@@ -1,11 +1,11 @@
 ﻿namespace Survey_Basket.API.Errors;
 
-public static class PollErrors
+public record PollErrors
 {
-    public static readonly Error PollNotFound = 
+    public static readonly Error PollNotFound =
         new("Poll.NotFound", "Poll not found with the given ID. ", StatusCodes.Status404NotFound);
 
-    public static readonly Error PollNotAvailable = 
+    public static readonly Error PollNotAvailable =
         new("Poll.NotAvailable", "The requested poll is not available. ", StatusCodes.Status404NotFound);
 
     public static readonly Error DuplicatedPollTitle =

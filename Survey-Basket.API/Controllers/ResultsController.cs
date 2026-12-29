@@ -1,9 +1,6 @@
-﻿using Asp.Versioning;
+﻿namespace Survey_Basket.API.Controllers;
 
-namespace Survey_Basket.API.Controllers;
-
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("api/polls/{pollId}/[controller]")]
 [ApiController]
 [HasPermission(Permissions.Results)]
@@ -16,7 +13,7 @@ public class ResultsController(IResultService resultService) : ControllerBase
     {
         var result = await _resultService.GetPollVotesAsync(pollId, cancellation);
 
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem(); 
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
     [HttpGet("votes-per-day")]

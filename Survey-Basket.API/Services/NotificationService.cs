@@ -1,7 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
-using Survey_Basket.API.Helpers;
+﻿using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace Survey_Basket.API.Services;
 
@@ -34,14 +31,14 @@ public class NotificationService(
                 .ToListAsync();
         }
 
-        // ToDo: Select Members Only
+        var users = await _userManager.GetUsersInRoleAsync(DefaultRoles.Member);
+
         var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin;
 
-        var users = await _userManager.Users.ToListAsync();
-
-        foreach (var poll in polls) 
+        foreach (var poll in polls)
         {
-            foreach(var user in users){
+            foreach (var user in users)
+            {
                 var placeholders = new Dictionary<string, string>()
                 {
                     { "{{name}}", user.FirstName },

@@ -1,12 +1,8 @@
-﻿
-using Asp.Versioning;
-using Microsoft.AspNetCore.RateLimiting;
-using Survey_Basket.API.Contracts.Votes;
+﻿using Survey_Basket.API.Contracts.Votes;
 
 namespace Survey_Basket.API.Controllers;
 
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("api/polls/{pollId}/vote")]
 [ApiController]
 [Authorize(Roles = DefaultRoles.Member)]

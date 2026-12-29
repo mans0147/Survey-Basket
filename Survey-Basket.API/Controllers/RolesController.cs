@@ -1,10 +1,8 @@
-﻿using Asp.Versioning;
-using Survey_Basket.API.Contracts.Role;
+﻿using Survey_Basket.API.Contracts.Role;
 
 namespace Survey_Basket.API.Controllers;
 
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("api/[controller]")]
 [ApiController]
 public class RolesController(IRoleService roleService) : ControllerBase
@@ -35,7 +33,7 @@ public class RolesController(IRoleService roleService) : ControllerBase
     {
         var result = await _roleService.AddAsync(request);
 
-        return result.IsSuccess ? CreatedAtAction(nameof(Get), new { result.Value.Id }, result.Value) : result.ToProblem() ;
+        return result.IsSuccess ? CreatedAtAction(nameof(Get), new { result.Value.Id }, result.Value) : result.ToProblem();
     }
 
     [HttpPut("{id}")]

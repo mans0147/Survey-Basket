@@ -3,7 +3,7 @@
 namespace Survey_Basket.API.Services;
 
 public class UserService(
-    UserManager<ApplicationUser> userManager, 
+    UserManager<ApplicationUser> userManager,
     IRoleService roleService,
     ApplicationDbContext context) : IUserService
 {
@@ -37,7 +37,7 @@ public class UserService(
                     u.Key.Email,
                     u.Key.IsDisabled,
                     u.SelectMany(x => x.Roles)
-                )) 
+                ))
         .ToListAsync(cancellationToken);
 
     public async Task<Result<UserResponse>> GetAsync(string id)
@@ -56,7 +56,7 @@ public class UserService(
     {
         var emailIsExists = await _userManager.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
 
-         if (emailIsExists)
+        if (emailIsExists)
             return Result.Failure<UserResponse>(UserErrors.DuplicatedEmail);
 
         var allowedRoles = await _roleService.GetAllAsync(cancellationToken: cancellationToken);
@@ -186,7 +186,7 @@ public class UserService(
         //await _userManager.UpdateAsync(user!);
         await _userManager.Users
             .Where(x => x.Id == userId)
-            .ExecuteUpdateAsync(setters => 
+            .ExecuteUpdateAsync(setters =>
                 setters
                     .SetProperty(x => x.FirstName, request.FirstName)
                     .SetProperty(x => x.LastName, request.LastName)

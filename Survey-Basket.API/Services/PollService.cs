@@ -1,21 +1,18 @@
-﻿using Azure.Core;
-using Hangfire;
+﻿namespace Survey_Basket.API.Services;
 
-namespace Survey_Basket.API.Services;
-
-public class PollService(ApplicationDbContext context, 
+public class PollService(ApplicationDbContext context,
     INotificationService notificationService) : IPollService
 {
     private readonly ApplicationDbContext _context = context;
     private readonly INotificationService _notificationService = notificationService;
 
-    public async Task<IEnumerable<PollResponse>> GetAllAsync(CancellationToken cancellationToken = default) => 
+    public async Task<IEnumerable<PollResponse>> GetAllAsync(CancellationToken cancellationToken = default) =>
         await _context.Polls
             .AsNoTracking()
             .ProjectToType<PollResponse>()
             .ToListAsync(cancellationToken);
 
-    public async Task<IEnumerable<PollResponse>> GetCurrentAsyncV1(CancellationToken cancellationToken = default) => 
+    public async Task<IEnumerable<PollResponse>> GetCurrentAsyncV1(CancellationToken cancellationToken = default) =>
         await GetCurrentPollsQuery()
         .ProjectToType<PollResponse>()
         .ToListAsync(cancellationToken);
@@ -29,17 +26,17 @@ public class PollService(ApplicationDbContext context,
     {
         var poll = await _context.Polls.FindAsync(id, cancellationToken);
 
-        return poll is not null 
-            ? Result.Success(poll.Adapt<PollResponse>()) 
+        return poll is not null
+            ? Result.Success(poll.Adapt<PollResponse>())
             : Result.Failure<PollResponse>(PollErrors.PollNotFound);
     }
-    
+
     public async Task<Result<PollResponse>> AddAsync(PollRequest request, CancellationToken cancellationToken = default)
     {
         var isExistingTitle = await _context.Polls.AnyAsync(x => x.Title == request.Title, cancellationToken: cancellationToken);
 
         if (isExistingTitle)
-           return Result.Failure<PollResponse>(PollErrors.DuplicatedPollTitle);
+            return Result.Failure<PollResponse>(PollErrors.DuplicatedPollTitle);
 
         var poll = request.Adapt<Poll>();
 
@@ -48,7 +45,7 @@ public class PollService(ApplicationDbContext context,
 
         return Result.Success(poll.Adapt<PollResponse>());
     }
-    
+
     public async Task<Result> UpdateAsync(int id, PollRequest request, CancellationToken cancellationToken = default)
     {
         var isExistingTitle = await _context.Polls.AnyAsync(x => x.Title == request.Title && x.Id != id, cancellationToken: cancellationToken);
@@ -60,11 +57,8 @@ public class PollService(ApplicationDbContext context,
 
         if (currentPoll is null)
             return Result.Failure(PollErrors.PollNotFound);
-    
-          currentPoll.Title = request.Title;
-          currentPoll.Summary = request.Summary;
-          currentPoll.StartsAt = request.StartsAt;
-          currentPoll.EndsAt = request.EndsAt;
+
+        currentPoll = request.Adapt(currentPoll);
 
         await _context.SaveChangesAsync(cancellationToken);
 

@@ -8,7 +8,7 @@ public class RoleClaimConfiguration : IEntityTypeConfiguration<IdentityRoleClaim
         var permissions = Permissions.GetAllPermissions();
         var adminClaims = new List<IdentityRoleClaim<string>>();
 
-        for(var i = 0; i < permissions.Count; i++)
+        for (var i = 0; i < permissions.Count; i++)
         {
             adminClaims.Add(new IdentityRoleClaim<string>
             {

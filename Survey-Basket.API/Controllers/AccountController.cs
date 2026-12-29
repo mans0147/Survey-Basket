@@ -1,10 +1,8 @@
-﻿using Asp.Versioning;
-using Survey_Basket.API.Contracts.Users;
+﻿using Survey_Basket.API.Contracts.Users;
 
 namespace Survey_Basket.API.Controllers;
 
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("/me")]
 [ApiController]
 [Authorize]
@@ -33,6 +31,6 @@ public class AccountController(IUserService userService) : ControllerBase
     {
         var result = await _userService.ChangePasswordAsync(User.GetUserId()!, request);
 
-        return result.IsSuccess ?  NoContent() : result.ToProblem();
+        return result.IsSuccess ? NoContent() : result.ToProblem();
     }
 }

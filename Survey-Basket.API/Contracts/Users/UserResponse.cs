@@ -7,5 +7,5 @@ public record UserResponse(
     string Email,
     bool IsDisabled,
     IEnumerable<string> Roles
-    
+
 );

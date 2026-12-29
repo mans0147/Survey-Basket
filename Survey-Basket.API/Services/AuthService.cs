@@ -1,7 +1,5 @@
-﻿using Hangfire;
-using Microsoft.AspNetCore.Identity.UI.Services;
+﻿using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
-using Survey_Basket.API.Helpers;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -161,10 +159,10 @@ public class AuthService(
 
     public async Task<Result> ConfirmEmailAsync(ConfirmEmailRequest request)
     {
-        if(await _userManager.FindByIdAsync(request.UserId) is not { } user)
+        if (await _userManager.FindByIdAsync(request.UserId) is not { } user)
             return Result.Failure(UserErrors.InvalidCode);
 
-        if(user.EmailConfirmed)
+        if (user.EmailConfirmed)
             return Result.Failure(UserErrors.DuplicatedConfimation);
 
         var code = request.Code;
@@ -214,7 +212,7 @@ public class AuthService(
             return Result.Success();
 
         if (!user.EmailConfirmed)
-            return Result.Failure(UserErrors.EmailNotConfirmed);
+            return Result.Failure(UserErrors.EmailNotConfirmed with { StatusCode = StatusCodes.Status400BadRequest });
 
         var code = await _userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
@@ -238,12 +236,12 @@ public class AuthService(
             var code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(request.Code));
             result = await _userManager.ResetPasswordAsync(user, code, request.NewPassword);
         }
-        catch(FormatException)
+        catch (FormatException)
         {
             result = IdentityResult.Failed(_userManager.ErrorDescriber.InvalidToken());
         }
 
-        if(result.Succeeded)
+        if (result.Succeeded)
             return Result.Success();
 
         var error = result.Errors.First();

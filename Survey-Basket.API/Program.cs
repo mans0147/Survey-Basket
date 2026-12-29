@@ -1,8 +1,7 @@
-using Hangfire;
 using HangfireBasicAuthenticationFilter;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Options;
+using Scalar.AspNetCore;
 using Serilog;
 using Survey_Basket.API;
 
@@ -18,16 +17,8 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(options =>
-    {
-        var descriptions = app.DescribeApiVersions();
-        foreach (var description in descriptions)
-        {
-            options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json", description.GroupName.ToUpperInvariant());
-        }
-    }
-    );
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseSerilogRequestLogging();
@@ -40,7 +31,7 @@ app.UseHangfireDashboard("/jobs", new DashboardOptions
         new HangfireCustomBasicAuthenticationFilter{
             User = app.Configuration.GetValue<string>("HangfireSettings:Username"),
             Pass = app.Configuration.GetValue<string>("HangfireSettings:Password")
-        }    
+        }
     ],
     DashboardTitle = "Survey Basket Dashboard"
 });

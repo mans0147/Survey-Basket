@@ -1,7 +1,4 @@
-﻿using Asp.Versioning;
-using Microsoft.AspNetCore.RateLimiting;
-
-namespace Survey_Basket.API.Controllers;
+﻿namespace Survey_Basket.API.Controllers;
 
 [ApiVersion(1, Deprecated = true)]
 [ApiVersion(2)]
@@ -48,7 +45,7 @@ public class PollsController : ControllerBase
     {
         var result = await _pollService.GetAsync(id, cancellationToken);
 
-        return result.IsSuccess 
+        return result.IsSuccess
             ? Ok(result.Value) : result.ToProblem();
     }
 
@@ -62,16 +59,16 @@ public class PollsController : ControllerBase
         return result.IsSuccess
             ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : result.ToProblem();
     }
-    
+
     [HttpPut("{id}")]
     [HasPermission(Permissions.UpdatePolls)]
-    public async Task<IActionResult> Update([FromRoute] int id,[FromBody] PollRequest request,
+    public async Task<IActionResult> Update([FromRoute] int id, [FromBody] PollRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _pollService.UpdateAsync(id, request,cancellationToken);
+        var result = await _pollService.UpdateAsync(id, request, cancellationToken);
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
-  
+
     }
 
     [HttpDelete("{id}")]
@@ -82,7 +79,7 @@ public class PollsController : ControllerBase
 
         return result.IsSuccess ? NoContent() : result.ToProblem();
     }
-    [HttpPut("{id}/togglePublish")]
+    [HttpPut("{id}/toggle-publish")]
     [HasPermission(Permissions.UpdatePolls)]
     public async Task<IActionResult> TogglePublishStatus([FromRoute] int id, CancellationToken cancellationToken)
     {

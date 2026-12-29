@@ -1,6 +1,4 @@
-﻿using Survey_Basket.API.Contracts.Questions;
-
-namespace Survey_Basket.API.Services;
+﻿namespace Survey_Basket.API.Services;
 
 public class ResultService(ApplicationDbContext context) : IResultService
 {

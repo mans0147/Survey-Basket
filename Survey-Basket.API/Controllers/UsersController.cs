@@ -1,10 +1,8 @@
-﻿using Asp.Versioning;
-using Survey_Basket.API.Contracts.Users;
+﻿using Survey_Basket.API.Contracts.Users;
 
 namespace Survey_Basket.API.Controllers;
 
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("api/[controller]")]
 [ApiController]
 public class UsersController(IUserService userService) : ControllerBase

@@ -1,6 +1,4 @@
-﻿using Survey_Basket.API.Abstractions.Consts;
-
-namespace Survey_Basket.API.Contracts.Authentication;
+﻿namespace Survey_Basket.API.Contracts.Authentication;
 
 public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
 {

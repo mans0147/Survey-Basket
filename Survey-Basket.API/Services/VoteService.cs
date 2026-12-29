@@ -23,7 +23,7 @@ public class VoteService(ApplicationDbContext context) : IVoteService
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);
 
-        if(!request.Answers.Select(x => x.QuestionId).SequenceEqual(availableQuestionIds))
+        if (!request.Answers.Select(x => x.QuestionId).SequenceEqual(availableQuestionIds))
             return Result.Failure(VoteErrors.InvalidQuestion);
 
         var vote = new Vote

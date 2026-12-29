@@ -1,10 +1,6 @@
-﻿using Asp.Versioning;
-using Microsoft.AspNetCore.RateLimiting;
+﻿namespace Survey_Basket.API.Controllers;
 
-namespace Survey_Basket.API.Controllers;
-
-[ApiVersion(1, Deprecated = true)]
-[ApiVersion(2)]
+[ApiVersion(1)]
 [Route("/[controller]")]
 [ApiController]
 [EnableRateLimiting(RateLimit.IpLimit)]

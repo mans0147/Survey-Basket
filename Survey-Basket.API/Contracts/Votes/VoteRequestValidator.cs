@@ -8,7 +8,7 @@ public class VoteRequestValidator : AbstractValidator<VoteRequest>
             .NotEmpty();
 
         RuleForEach(x => x.Answers)
-            .SetInheritanceValidator(v => 
+            .SetInheritanceValidator(v =>
                 v.Add(new VoteAnswerRequestValidator())
             );
     }

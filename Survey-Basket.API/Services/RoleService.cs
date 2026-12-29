@@ -7,9 +7,9 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
     private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
     private readonly ApplicationDbContext _context = context;
 
-    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellationToken = default) =>
+    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool includeDisabled = false, CancellationToken cancellationToken = default) =>
         await _roleManager.Roles
-            .Where(x => !x.IsDefault && (!x.IsDeleted || (includeDisabled.HasValue && includeDisabled.Value)))
+            .Where(x => !x.IsDefault && (!x.IsDeleted || includeDisabled))
             .ProjectToType<RoleResponse>()
             .ToListAsync(cancellationToken);
 
@@ -35,12 +35,12 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
         var allowedPermissions = Permissions.GetAllPermissions();
 
         if (request.Permissions.Except(allowedPermissions).Any())
-                return Result.Failure<RoleDetailRespons>(RoleErrors.InvalidPermissions);
+            return Result.Failure<RoleDetailRespons>(RoleErrors.InvalidPermissions);
 
         var role = new ApplicationRole
         {
             Name = request.Name,
-            ConcurrencyStamp = Guid.NewGuid().ToString()
+            ConcurrencyStamp = Guid.CreateVersion7().ToString()
         };
 
         var result = await _roleManager.CreateAsync(role);
@@ -63,7 +63,7 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
             return Result.Success(response);
         }
 
-        var error = result .Errors.First();
+        var error = result.Errors.First();
 
         return Result.Failure<RoleDetailRespons>(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
     }

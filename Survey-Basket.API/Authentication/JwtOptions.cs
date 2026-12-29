@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Survey_Basket.API.Authentication;
+﻿namespace Survey_Basket.API.Authentication;
 
 public class JwtOptions
 {

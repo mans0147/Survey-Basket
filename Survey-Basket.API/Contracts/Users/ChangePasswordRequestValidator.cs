@@ -1,6 +1,4 @@
-﻿using Survey_Basket.API.Abstractions.Consts;
-
-namespace Survey_Basket.API.Contracts.Users;
+﻿namespace Survey_Basket.API.Contracts.Users;
 
 public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
 {

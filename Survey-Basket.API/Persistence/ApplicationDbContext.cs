@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace Survey_Basket.API.Persistence;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor) : 
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor) :
     IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
 {
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
@@ -49,7 +49,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             }
         }
 
-            return await base.SaveChangesAsync(cancellationToken);
-        
+        return await base.SaveChangesAsync(cancellationToken);
+
     }
 }
